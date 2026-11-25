@@ -655,7 +655,7 @@ def scenario(seed: int, index: int) -> dict:
         look(c, b)
         hi, lo = (a, b) if float(c["data"][a][1]) > float(c["data"][b][1]) else (b, a)
         s.update(ask=COMPARE_ASKS[c["key"]].format(a=a, b=b) + " Answer with just the name.",
-                 answer_has=[hi], answer_not=[lo], gold=f"{hi}.")
+                 pick=(hi, lo), gold=f"{hi}.")
     elif kind == "action":
         c = used_a[0]
         values = {p["key"]: rng.choice(p["pool"]) for p in c["params"]}
@@ -775,6 +775,20 @@ def _arg_ok(expected: Any, actual: Any) -> bool:
     return bool(e and a) and (e in a or (len(a) >= 3 and a in e))
 
 
+def _picks(pick: Tuple[str, str], text: str) -> str:
+    """Why an answer that must name `pick[0]` over `pick[1]` fails, or "" if it does not.
+    A name counts by the words that set it apart from the other one, as a fake tool reads a
+    key: "airport" names "the airport", "Aerolux" names "Aerolux airline", and "USD/JPY"
+    names USD/JPY over EUR/USD by "jpy", not by the "usd" both share."""
+    right, wrong = set(_words(pick[0])), set(_words(pick[1]))
+    said = set(_words(text))
+    if not said & (right - wrong):
+        return "the answer does not say it" if text else "no answer"
+    if said & (wrong - right):
+        return f"the answer says {pick[1]!r}, which it should not"
+    return ""
+
+
 def check(s: dict, calls: List[Tuple[str, dict]], final: str) -> Tuple[bool, str]:
     """(passed, why not)"""
     left = list(calls)
@@ -810,6 +824,10 @@ def check(s: dict, calls: List[Tuple[str, dict]], final: str) -> Tuple[bool, str
     for token in s["answer_has"]:
         if str(token).lower() not in low:
             return False, "the answer does not say it" if text else "no answer"
+    if s.get("pick"):
+        why = _picks(s["pick"], text)
+        if why:
+            return False, why
     for token in s["answer_not"]:
         if re.search(rf"(?<!\w){re.escape(str(token).lower())}(?!\w|\.\d)", low):
             return False, f"the answer says {token!r}, which it should not"
@@ -850,7 +868,42 @@ def oracle(s: dict, rng: random.Random) -> Callable[[List[dict]], str]:
     return chat
 
 
-def run_session(s: dict, chat, model: str, max_steps: int = 6) -> dict:
+# A teacher's own tool-call format (Qwen's <tool_call>, its <function=...>) instead of ARML.
+NATIVE_RE = re.compile(r"<tool_call>|<function=")
+
+
+def _step(raw: str) -> Tuple[Optional[Tuple[str, dict]], str]:
+    """What a reply did: (its first tool call, "") or (None, the answer it shows)."""
+    parsed = parse(raw)
+    tools = [] if parsed.is_halted() else parsed.tools()
+    if not tools:
+        return None, parsed.visible_text().strip()
+    try:
+        params = tools[0].params()
+    except Exception:
+        params = {}
+    return (tools[0].name, params if isinstance(params, dict) else {}), ""
+
+
+def _settle(s: dict, records: list, calls: list, final: str, codes: list) -> Tuple[bool, str]:
+    """Check a session and mark its turns with the result."""
+    passed, why = check(s, calls, final)
+    if "MAX_STEPS" in codes:
+        passed, why = False, "still calling tools after the step limit"
+    for rec in records:
+        # A lookup that fails because the thing does not exist is the right call in an "unknown" scenario.
+        if s["kind"] in ERROR_EXPECTED and rec.outcome.get("tool_ok") is False and passed:
+            rec.outcome["tool_ok"] = True
+            rec.outcome.pop("tool_error", None)
+        rec.outcome.pop("note", None)
+        rec.set_outcome(task_ok=passed, **({} if passed else {"note": why}))
+    return passed, why
+
+
+def run_session(s: dict, chat, model: str, max_steps: int = 6, retries: int = 3) -> dict:
+    """One scenario against a teacher. A reply in the teacher's native tool-call format is
+    asked again, up to `retries` times, and the discarded replies are counted as NATIVE_RETRY
+    but not logged: they are the teacher's habit, not data, and only clean turns train."""
     system = system_prompt(s)                    # the tools as they were at the start, never rewritten
     ask = (s["notice"] + "\n\n" + s["ask"]) if s.get("notice") else s["ask"]
     messages = [{"role": "system", "content": system}, *s.get("history", []), {"role": "user", "content": ask}]
@@ -858,39 +911,29 @@ def run_session(s: dict, chat, model: str, max_steps: int = 6) -> dict:
     calls, records, codes, final = [], [], [], ""
     for step in range(1, max_steps + 1):
         raw = chat(messages)
+        for _ in range(retries):
+            if not NATIVE_RE.search(raw):
+                break
+            codes.append("NATIVE_RETRY")
+            raw = chat(messages)
         codes += [i.code for i in lint(raw) if i.level in ("error", "warn")]
         rec = TurnRecord.from_response(raw, model=model, harness="arml-datagen/1", session=s["id"], turn=step,
                                        context=messages[1:], system=system, keep_system=True, tags=[s["kind"]],
                                        redact=None)     # synthetic data: redacting would teach "<email>"
         records.append(rec)
         messages.append({"role": "assistant", "content": raw})
-        parsed = parse(raw)
-        tools = [] if parsed.is_halted() else parsed.tools()
-        if not tools:
-            final = parsed.visible_text().strip()
+        call, final = _step(raw)
+        if call is None:
             break
-        tool = tools[0]
-        try:
-            params = tool.params()
-        except Exception:
-            params = {}
-        params = params if isinstance(params, dict) else {}
-        calls.append((tool.name, params))
-        result = fakes[tool.name](params) if tool.name in fakes else f"error: no tool named {tool.name}"
+        name, params = call
+        calls.append(call)
+        result = fakes[name](params) if name in fakes else f"error: no tool named {name}"
         ok = not result.startswith("error:")
         rec.set_outcome(tool_ok=ok, **({} if ok else {"tool_error": result[:200]}))
-        messages.append({"role": "user", "content": f"Result of {tool.name}: {result}"})
+        messages.append({"role": "user", "content": f"Result of {name}: {result}"})
     else:
         codes.append("MAX_STEPS")
-    passed, why = check(s, calls, final)
-    if "MAX_STEPS" in codes:
-        passed, why = False, "still calling tools after the step limit"
-    # A lookup that fails because the thing does not exist is the right call in an "unknown" scenario.
-    for rec in records:
-        if s["kind"] in ERROR_EXPECTED and rec.outcome.get("tool_ok") is False and passed:
-            rec.outcome["tool_ok"] = True
-            rec.outcome.pop("tool_error", None)
-        rec.set_outcome(task_ok=passed, **({} if passed else {"note": why}))
+    passed, why = _settle(s, records, calls, final, codes)
     return {"records": records, "passed": passed, "why": why, "codes": codes, "calls": calls, "final": final}
 
 
@@ -910,8 +953,54 @@ def describe(s: dict) -> str:
     return "\n".join(lines)
 
 
+def write_train(records: list, train_path: str) -> list:
+    """The training file, rebuilt from the whole log: strict-clean turns of passed sessions."""
+    examples = [ex for rec in records if (ex := training_example(rec, strict=True))]
+    with open(train_path, "w", encoding="utf-8") as f:
+        for ex in examples:
+            f.write(json.dumps(ex, ensure_ascii=False) + "\n")
+    return examples
+
+
+def rescore(out_dir: str) -> dict:
+    """Check a logged run again with the current checker, without the teacher: replays each
+    session's calls from its turns, rewrites their outcomes, and rebuilds train.jsonl. For a
+    checker fix after a long run. The scenarios come back from the session ids (gen-SEED-N)."""
+    turns_path = os.path.join(out_dir, "turns.jsonl")
+    records = list(read(turns_path))
+    sessions: Dict[str, list] = {}
+    for rec in records:
+        sessions.setdefault(rec.session, []).append(rec)
+    before = after = 0
+    changed: Dict[str, int] = {}
+    for sid, recs in sessions.items():
+        recs.sort(key=lambda r: r.turn)
+        _, seed, index = sid.rsplit("-", 2)
+        s = scenario(int(seed), int(index))
+        was = recs[-1].outcome.get("task_ok", False)
+        calls, final = [], ""
+        for rec in recs:
+            call, final = _step(rec.response)
+            if call:
+                calls.append(call)
+        codes = ["MAX_STEPS"] if recs[-1].outcome.get("note") == "still calling tools after the step limit" else []
+        now, _ = _settle(s, recs, calls, final, codes)
+        before += was
+        after += now
+        if was != now:
+            key = f"{s['kind']}: {'fail -> pass' if now else 'pass -> fail'}"
+            changed[key] = changed.get(key, 0) + 1
+    tmp = turns_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.writelines(rec.to_json() + "\n" for rec in records)
+    os.replace(tmp, turns_path)
+    examples = write_train(records, os.path.join(out_dir, "train.jsonl"))
+    return dict(sessions=len(sessions), passed_before=before, passed_after=after, changed=changed,
+                examples=len(examples))
+
+
 def generate(n: int, seed: int, teacher: Callable[[dict], Callable], model: str, out_dir: str,
-             max_steps: int = 6, quiet: bool = False) -> dict:
+             max_steps: int = 6, quiet: bool = False, retries: int = 3) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     turns_path, train_path = os.path.join(out_dir, "turns.jsonl"), os.path.join(out_dir, "train.jsonl")
     done = {r.session for r in read(turns_path)} if os.path.exists(turns_path) else set()
@@ -922,7 +1011,7 @@ def generate(n: int, seed: int, teacher: Callable[[dict], Callable], model: str,
             stats["skipped"] += 1
             continue
         try:
-            r = run_session(s, teacher(s), model, max_steps)
+            r = run_session(s, teacher(s), model, max_steps, retries)
         except Exception as e:                          # a server error: leave this one for the next run
             stats["errors"] += 1
             if not quiet:
@@ -942,12 +1031,8 @@ def generate(n: int, seed: int, teacher: Callable[[dict], Callable], model: str,
         if not quiet:
             flags = f"  [{', '.join(sorted(set(r['codes'])))}]" if r["codes"] else ""
             print(f"  {s['id']:14} {s['kind']:10} {'ok  ' if r['passed'] else 'FAIL'} {r['why']}{flags}", flush=True)
-    # the training file is rebuilt from the whole log each time
     records = list(read(turns_path)) if os.path.exists(turns_path) else []
-    examples = [ex for rec in records if (ex := training_example(rec, strict=True))]
-    with open(train_path, "w", encoding="utf-8") as f:
-        for ex in examples:
-            f.write(json.dumps(ex, ensure_ascii=False) + "\n")
+    examples = write_train(records, train_path)
     stats.update(turns_logged=len(records), examples=len(examples), turns=turns_path, train=train_path,
                  tool_names=len({b.split(":", 1)[1] for r in records for b in r.blocks if b.startswith("tool:")}))
     with open(os.path.join(out_dir, "stats.json"), "w") as f:
@@ -967,8 +1052,19 @@ def main() -> int:
     ap.add_argument("--temperature", type=float, default=0.3)
     ap.add_argument("--max-steps", type=int, default=6)
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "out"))
+    ap.add_argument("--retries", type=int, default=3,
+                    help="ask again when a reply is in the teacher's native tool-call format")
+    ap.add_argument("--rescore", action="store_true",
+                    help="check the log in --out again with the current checker and rebuild train.jsonl; no teacher")
     ap.add_argument("--show", type=int, default=0, metavar="N", help="print N scenarios and stop")
     a = ap.parse_args()
+    if a.rescore:
+        r = rescore(a.out)
+        print(f"Rescored {r['sessions']} sessions in {a.out}: {r['passed_before']} passed before, {r['passed_after']} now.")
+        for k, v in sorted(r["changed"].items()):
+            print(f"  {k} x{v}")
+        print(f"Training examples (strict, from passed sessions): {r['examples']}")
+        return 0
     if a.show:
         for i in range(a.show):
             print(describe(scenario(a.seed, i)) + "\n")
@@ -984,7 +1080,7 @@ def main() -> int:
         teacher = lambda s: chat                                          # noqa: E731
     t0 = time.time()
     print(f"Teacher: {name}. {a.n} scenarios, seed {a.seed}. Output in {a.out}")
-    st = generate(a.n, a.seed, teacher, name, a.out, a.max_steps)
+    st = generate(a.n, a.seed, teacher, name, a.out, a.max_steps, retries=a.retries)
     print(f"\nRan {st['scenarios']} scenarios in {time.time() - t0:.0f} s"
           + (f" ({st['skipped']} already in the log)" if st["skipped"] else "")
           + (f"; {st['errors']} server errors" if st["errors"] else "") + ".")

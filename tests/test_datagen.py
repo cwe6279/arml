@@ -99,7 +99,7 @@ def test_the_checker_rejects_wrong_sessions():
 
     s = _first("compare")
     r = G.run_session(s, scripted(*[f'<tool name="{n}">{json.dumps(a)}</tool>' for n, a in s["need"]],
-                                  f"<output>{s['answer_not'][0]}.</output>"), "m")  # named the lower one
+                                  f"<output>{s['pick'][1]}.</output>"), "m")  # named the lower one
     assert not r["passed"]
 
     s = next(x for x in (G.scenario(1, i) for i in range(500)) if x["kind"] == "unknown" and x["answer_not"])
@@ -219,3 +219,43 @@ def test_fake_lookup_finds_a_key_by_its_words_as_the_checker_does():
     assert _find(table, "the returns desk please") == "8 minutes"
     assert _find(table, "block") is None            # two keys match: no guessing
     assert _find(table, "LuckyStar casino") is None  # an unknown value stays unknown
+
+
+def test_a_compare_answer_names_the_winner_by_its_own_words():
+    """Run 3 failed right answers: "airport" for "the airport", "Aerolux" for "Aerolux airline"."""
+    from datagen.generate import _picks
+    assert _picks(("the airport", "the office"), "airport") == ""
+    assert _picks(("Aerolux airline", "BeanClub coffee"), "Aerolux") == ""
+    assert _picks(("USD/JPY", "EUR/USD"), "USD/JPY") == ""
+    assert _picks(("returns desk", "help desk"), "The returns desk.") == ""
+    assert _picks(("the airport", "the office"), "office") == "the answer does not say it"
+    assert _picks(("returns desk", "help desk"), "desk") == "the answer does not say it"
+    assert "should not" in _picks(("the airport", "the office"), "airport, not the office")
+    assert _picks(("the airport", "the office"), "") == "no answer"
+
+
+def test_a_reply_in_the_teachers_native_format_is_asked_again():
+    """Run 3: Qwen wrote its own <tool_call> in 86 of 158 compare sessions."""
+    s = _first("compare")
+    native = '<tool_call>\n<function=x>\n<parameter=a>\nb\n</parameter>\n</function>\n</tool_call>'
+    good = [f'<tool name="{n}">{json.dumps(a)}</tool>' for n, a in s["need"]] + [f"<output>{s['gold']}</output>"]
+    r = G.run_session(s, scripted(native, native, good[0], good[1], good[2]), "m")
+    assert r["passed"] and r["codes"].count("NATIVE_RETRY") == 2 and len(r["records"]) == 3
+    assert not any("<tool_call>" in rec.response for rec in r["records"])
+    r = G.run_session(s, scripted(native, native), "m", retries=1)               # gives up, logs the last
+    assert not r["passed"] and "<tool_call>" in r["records"][0].response
+
+
+def test_rescore_rechecks_a_logged_run_and_rebuilds_the_training_file(tmp_path):
+    teacher = lambda s: G.oracle(s, random.Random(s["id"]))                       # noqa: E731
+    st = G.generate(30, 5, teacher, "oracle", str(tmp_path), quiet=True)
+    turns = tmp_path / "turns.jsonl"
+    rows = [json.loads(x) for x in turns.read_text().splitlines()]
+    for row in rows:                                    # as if an older checker had failed them all
+        row["outcome"]["task_ok"] = False
+        row["outcome"]["note"] = "the answer does not say it"
+    turns.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    r = G.rescore(str(tmp_path))
+    assert r["sessions"] == 30 and r["passed_before"] == 0 and r["passed_after"] == 30
+    assert r["examples"] == st["examples"] == len((tmp_path / "train.jsonl").read_text().splitlines())
+    assert all("note" not in json.loads(x)["outcome"] for x in turns.read_text().splitlines())
