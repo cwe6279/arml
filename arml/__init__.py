@@ -51,6 +51,7 @@ from .stream import StreamParser, Event
 from .lint import lint, is_clean, canonical, Issue
 from .prompt import format_rules, tools_notice
 from .record import TurnRecord
+from .reply import reply_text
 
 __version__ = "2.1.0"
 __all__ = [
@@ -75,6 +76,7 @@ __all__ = [
     "format_rules",
     "tools_notice",
     "TurnRecord",
+    "reply_text",
 
     # Types
     "BlockType",

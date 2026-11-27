@@ -279,3 +279,51 @@ def test_tools_notice_and_its_rule():
     assert "TOOLS CHANGED notice" in format_rules([]) and "TOOLS CHANGED notice" in format_rules([], spoken=True)
     assert format_rules([]) == format_rules([])                      # the system prompt never varies
     assert "FAKE_RESULT" in [i.code for i in lint("<output>TOOLS CHANGED: you now have search.</output>")]
+
+
+def test_reply_text_takes_arml_from_the_reasoning_when_content_is_empty():
+    """Inkling 2 Mini on llama.cpp wrote its ARML inside its native thinking channel."""
+    from arml import reply_text
+    lost = {"content": "", "reasoning_content": "Need the date. Use clock.<think>Use clock.</think>\n"
+                                               '<tool name="clock">{}</tool>'}
+    assert reply_text(lost) == '<think>Use clock.</think>\n<tool name="clock">{}</tool>'
+    assert reply_text(lost, fallback=False) == ""
+    assert reply_text({"content": "", "reasoning": '<tool name="x">{}</tool>'}) == '<tool name="x">{}</tool>'
+    assert reply_text({"content": "", "reasoning_content": "just thinking"}) == ""      # no ARML there
+    said = {"content": "It is sunny.", "reasoning_content": '<tool name="weather">{}</tool>'}
+    assert reply_text(said) == "It is sunny."           # an answer is never overridden
+    assert reply_text({"content": None}) == ""
+
+
+def test_from_native_rewrites_qwen_tool_calls_as_arml():
+    """Every shape below is a real Qwen3.8 Flash Next reply from distill run 4."""
+    from arml.reply import from_native
+    want = '<tool name="getTemperature">{"room": "office"}</tool>'
+    assert from_native("<tool_call>\n<function=getTemperature>\n<parameter=room>\noffice\n</parameter>\n"
+                       "</function>\n</tool_call>") == want                          # Qwen XML
+    assert from_native('<tool_call>\n{"name": "getTemperature", "arguments": {"room": "office"}}\n'
+                       "</tool_call>") == want                                       # Qwen JSON
+    assert from_native('<tool_call>\n<tool name="getTemperature">\n{"room": "office"}\n</tool>\n'
+                       "</tool_call>") == want                                       # ARML inside
+    assert from_native('<tool_call>\n<tool name="getTemperature">{"room": "office"}</tool>') == want
+    assert from_native("<tool_call>\n<tool name=\"getTemperature\">\n  <parameter=room>\n    office\n"
+                       "  </parameter>\n</function>\n</tool_call>") == want          # hybrid
+    assert from_native('<tool_call>\n<function=getTemperature>\n{"room": "office"}\n</parameter>\n'
+                       "</function>\n</tool_call>") == want                          # XML name, JSON args
+    assert from_native("<tool_call>\n<tool=travel_time>\n{\"destination\": \"airport\"}\n</tool>\n") == \
+        '<tool name="travel_time">{"destination": "airport"}</tool>'
+    assert from_native("<function=fx_rate>\n<parameter=pair>\nUSD/JPY\n</parameter>\n</function>") == \
+        '<tool name="fx_rate">{"pair": "USD/JPY"}</tool>'                            # no wrapper
+    assert from_native("<function=f><parameter=n>3</parameter></function>") == '<tool name="f">{"n": 3}</tool>'
+    plain = '<think>x</think><tool name="a">{}</tool>'
+    assert from_native(plain) == plain                    # ARML is left alone
+    assert from_native("<tool_call>\nnothing here\n</tool_call>") == "<tool_call>\nnothing here\n</tool_call>"
+
+
+def test_reply_text_can_read_native_calls_too():
+    from arml import reply_text
+    msg = {"content": "<tool_call>\n<function=clock>\n</function>\n</tool_call>"}
+    assert reply_text(msg) == msg["content"]                                  # off by default
+    assert reply_text(msg, native=True) == '<tool name="clock">{}</tool>'
+    lost = {"content": "", "reasoning_content": 'Plan.<tool_call>{"name": "clock", "arguments": {}}</tool_call>'}
+    assert reply_text(lost, native=True) == '<tool name="clock">{}</tool>'

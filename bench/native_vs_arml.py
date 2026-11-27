@@ -36,7 +36,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from arml import format_rules, lint, parse                               # noqa: E402
+from arml import format_rules, lint, parse, reply_text                   # noqa: E402
 from arml.record import TurnRecord, append                               # noqa: E402
 
 # ── the tools: fixed data, nothing real happens ─────────────────────────────
@@ -306,13 +306,22 @@ _CALL_AS_TEXT_RE = re.compile(r"<tool_call>|</tool_call>|<\|tool|<function[=\s>]
 
 
 def run_arml(task: dict, chat, max_steps: int = 6, log: Optional[Callable[[TurnRecord], None]] = None,
-             model: str = "", session: str = "") -> dict:
+             model: str = "", session: str = "", reasoning_fallback: bool = False,
+             native_dialects: bool = False) -> dict:
     system = system_prompt("arml")
     messages = [{"role": "system", "content": system}, {"role": "user", "content": task["ask"]}]
     calls, errors, warnings, final, usage, seconds, steps = [], [], [], "", 0, 0.0, 0
+    reasoning: List[str] = []                       # the server's reasoning field, per step
     for steps in range(1, max_steps + 1):
         r = chat(messages, None)
-        raw = r["message"].get("content") or ""
+        reasoning.append(next((r["message"].get(k) for k in ("reasoning_content", "reasoning")
+                               if r["message"].get(k)), "") or "")
+        plain = reply_text(r["message"], fallback=reasoning_fallback)
+        raw = reply_text(r["message"], fallback=reasoning_fallback, native=native_dialects)
+        if reasoning_fallback and plain and not (r["message"].get("content") or "").strip():
+            warnings.append("FROM_REASONING")      # the ARML came from the server's reasoning field
+        if raw != plain:
+            warnings.append("FROM_NATIVE")         # a native tool call, rewritten as ARML
         usage += int(r["usage"].get("completion_tokens") or 0)
         seconds += r["seconds"]
         issues = lint(raw)
@@ -342,7 +351,7 @@ def run_arml(task: dict, chat, max_steps: int = 6, log: Optional[Callable[[TurnR
     else:
         errors.append("MAX_STEPS")
     return {"calls": calls, "errors": errors, "warnings": warnings, "final": final, "tokens": usage,
-            "seconds": seconds, "steps": steps, "messages": messages}
+            "seconds": seconds, "steps": steps, "messages": messages, "reasoning": reasoning}
 
 
 def run_native(task: dict, chat, max_steps: int = 6, native_rules: bool = True) -> dict:
@@ -387,7 +396,8 @@ def run_native(task: dict, chat, max_steps: int = 6, native_rules: bool = True) 
 
 # ── running and reporting ───────────────────────────────────────────────────
 def run_all(model: str, make, modes: List[str], runs: int, tasks: List[dict], max_steps: int,
-            native_rules: bool, out_dir: str, tag: str, quiet: bool = False) -> List[dict]:
+            native_rules: bool, out_dir: str, tag: str, quiet: bool = False,
+            reasoning_fallback: bool = False, native_dialects: bool = False) -> List[dict]:
     """One row per (task, run, mode). make(seed) returns a chat function."""
     rows = []
     os.makedirs(out_dir, exist_ok=True)
@@ -404,7 +414,8 @@ def run_all(model: str, make, modes: List[str], runs: int, tasks: List[dict], ma
                 try:
                     if mode == "arml":
                         r = run_arml(task, chat, max_steps, model=model, session=f"{tag}-{run}-{task['id']}",
-                                     log=records.append)
+                                     log=records.append, reasoning_fallback=reasoning_fallback,
+                                     native_dialects=native_dialects)
                     else:
                         r = run_native(task, chat, max_steps, native_rules)
                 except Exception as e:                  # a server error is not the model's failure
@@ -423,7 +434,8 @@ def run_all(model: str, make, modes: List[str], runs: int, tasks: List[dict], ma
                 rows.append(row)
                 with open(transcripts, "a") as f:
                     f.write(json.dumps({**row, "calls": r["calls"], "final": r["final"],
-                                        "messages": r["messages"]}, ensure_ascii=False) + "\n")
+                                        "messages": r["messages"], "reasoning": r.get("reasoning", [])},
+                                       ensure_ascii=False) + "\n")
                 if not quiet:
                     mark = "ok  " if ok else "FAIL"
                     extra = f"  [{', '.join(sorted(set(r['errors'])))}]" if r["errors"] else ""
@@ -516,6 +528,12 @@ def main() -> int:
                     help="native mode without the behaviour rules ARML's prompt carries")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--reasoning-fallback", action="store_true",
+                    help="ARML mode: when a reply's content is empty, read its ARML from the server's "
+                         "reasoning field (arml.reply_text)")
+    ap.add_argument("--native-dialects", action="store_true",
+                    help="ARML mode: rewrite native tool calls the model writes as text (Qwen's <tool_call>) "
+                         "as ARML before parsing (arml.reply.from_native)")
     a = ap.parse_args()
     modes = [m.strip() for m in a.modes.split(",") if m.strip()]
     wanted = {t.strip() for t in a.tasks.split(",") if t.strip()}
@@ -527,10 +545,12 @@ def main() -> int:
         title = f"{model}, {a.label or 'reasoning ' + effort}, {len(tasks)} tasks x {a.runs} runs"
         print(f"\n{title}")
         make = lambda seed: make_chat(a.url, model, a.key, a.reasoning_effort, seed, a.timeout)   # noqa: E731
-        rows = run_all(model, make, modes, a.runs, tasks, a.max_steps, not a.no_native_rules, a.out, tag)
+        rows = run_all(model, make, modes, a.runs, tasks, a.max_steps, not a.no_native_rules, a.out, tag,
+                       reasoning_fallback=a.reasoning_fallback, native_dialects=a.native_dialects)
         summary = summarize(rows, modes)
         with open(os.path.join(a.out, f"{tag}.json"), "w") as f:
             json.dump({"model": model, "reasoning_effort": effort, "label": a.label, "runs": a.runs, "url": a.url,
+                       "reasoning_fallback": a.reasoning_fallback, "native_dialects": a.native_dialects,
                        "native_rules": not a.no_native_rules, "summary": summary, "rows": rows}, f, indent=1)
         text = report(summary, modes, title)
         with open(os.path.join(a.out, f"{tag}.md"), "w") as f:

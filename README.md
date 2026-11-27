@@ -144,6 +144,25 @@ messages.append({"role": "user", "content": tools_notice(
 the tool list, and that a removed tool must not be called even if it was used
 earlier. A model that writes the notice itself is flagged `FAKE_RESULT`.
 
+**7. Read the reply with `reply_text`, not `content` alone.** A model can choose
+the right call and still lose it on the way back. A thinking model can write its
+ARML inside its own thinking channel, so the server returns it in
+`reasoning_content` and `content` is empty (Inkling 2 Mini on llama.cpp). A
+model trained on its own tool format can fall back to it (Qwen's `<tool_call>`,
+in XML, JSON or wrapped around ARML). `reply_text` recovers both:
+
+```python
+from arml import reply_text
+
+raw = reply_text(response["choices"][0]["message"], native=True)
+```
+
+An empty `content` is read from the reasoning field, from its first ARML block
+on. Content with any text is never overridden. With `native=True`, Qwen's tool
+calls are rewritten as ARML `<tool>` blocks; on distill run 4 that recovered 95
+of 100 leaked replies. The other 5 were too garbled to read safely, so the lint
+still reports them.
+
 ## Share your logs
 
 The point of the shared format is pooling. When you have turns worth sharing:
