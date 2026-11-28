@@ -96,3 +96,38 @@ and not twice, and the final answer says the right thing.
   model can reason, and native mode has none. Run both settings.
 - One server's parser is not every server's. `CALL_AS_TEXT` depends on the server and the
   model's template as much as on the model.
+
+## Results so far (arms 1 and 2)
+
+Measured on 2026-11-27 with four models on one mainline llama.cpp build (b12611 or later),
+`-ngl 999 -fa on -c 32768 --parallel 1 --jinja`, temperature 0, 3 runs.
+Thinking was either the server's default or off (`reasoning_effort: none`).
+The ARML runs used `--reasoning-fallback`. The last column subtracts the tasks that passed only
+because the reply was read from the reasoning field (`FROM_REASONING`). Summaries are in
+`results/*__llamacpp-fb-*.md`.
+
+| Model | Thinking | Native | ARML (with fallback) | ARML (without fallback) |
+|---|---|---|---|---|
+| Inkling 2 Mini UD-Q4_K_XL | default | **78** | 72 | 72 |
+| Inkling 2 Mini UD-Q4_K_XL | none* | **78** | 75 | 75 |
+| Inkling 2 Mini UD-Q8_K_XL | default | **78** | 75 | 72 |
+| Inkling 2 Mini UD-Q8_K_XL | none* | 78 | 78 | 75 |
+| Gemma 4 E4B Q8_0 | default | 78 | 78 | 78 |
+| Gemma 4 E4B Q8_0 | off | 45 | **75** | 75 |
+| Qwen3-8B Q8_0 | default | 70 | **78** | 78 |
+| Qwen3-8B Q8_0 | off | **60** | 54 | 54 |
+
+Each cell counts task runs done right, out of 78. \*`reasoning_effort: none` reduces Inkling's
+thinking but does not turn it off. On Gemma and Qwen it turns thinking off completely.
+
+- **Gemma 4 E4B, thinking off:** native returns 36 empty replies, which come from its chat
+  template. They follow a tool message. Writing ARML as text avoids them.
+- **Qwen3-8B, thinking on:** native's 8 misses are final answers that leave out the fact and a
+  contact lookup that was never made (p = 0.008).
+- **Qwen3-8B, thinking off:** both formats get worse, and these are not format failures. The
+  model answers without calling the tool, gets the units wrong, or repeats the same call until
+  it hits `MAX_STEPS`. There were no `<tool_call>` leaks.
+- **Inkling 2 Mini:** a tool-trained model that can still lose to ARML. It fails in two ways:
+  - It writes ARML inside its thinking channel. The fallback recovers these.
+  - It thinks, then ends its turn without writing any ARML (on calendar and flight). Its native
+    template goes from thinking straight into a tool-call channel, and ARML has no such step.
