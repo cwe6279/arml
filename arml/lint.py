@@ -25,6 +25,8 @@ Codes:
     error  TOOL_NO_NAME      <tool> without name="..."
     error  TOOL_TAG_MALFORMED a near miss of the opening tag, such as <tool_name="X">: no
                              parser reads it, so the call does not run (reply.from_native mends it)
+    error  TAG_ATTR_ESCAPED  attributes quoted as in a JSON string, <check type=\\"x\\">: they read
+                             as empty (reply.from_native mends it)
     error  TOOL_BAD_JSON     tool content is not JSON, even after the usual repairs
     error  NO_ACTION         no tool, output, code, validate or halt: nothing to do
     error  NO_BLOCKS         plain text only (the runtime accepts it as an answer, a model
@@ -56,7 +58,7 @@ from dataclasses import dataclass
 from typing import List, Optional
 
 from .parser import ARMLParser, _default_parser
-from .reply import MALFORMED_TOOL_TAG
+from .reply import MALFORMED_TOOL_TAG, _unescape_attrs
 from .types import BlockType, ToolBlock
 
 # Codes that only describe a response. Every other code is an error or a warning.
@@ -76,8 +78,9 @@ _ANNOUNCE_RE = re.compile(
     r"(?:check|look|find|search|pull|get|fetch|send|text|email|book|schedule|create|run|try|ask|"
     r"verify|confirm|research|update|cancel|open|read|set)\b", re.IGNORECASE)
 _CLAIM_RE = re.compile(
-    r"\b(?:i(?:'ve| have)?\s+(?:sent|saved|booked|scheduled|created|emailed|texted|updated|"
-    r"cancelled|canceled|added|noted|posted|set up)|(?:it's|it is)\s+on its way|"
+    r"\b(?:i(?:'ve| have)?\s+(?:just\s+)?(?:sent|saved|booked|scheduled|created|emailed|texted|updated|"
+    r"cancelled|canceled|added|noted|posted|set up|restarted|started|launched|killed|stopped|"
+    r"deployed|fixed)|(?:it's|it is)\s+on its way|"
     r"^\s*noted\b|\bin motion\b)", re.IGNORECASE | re.MULTILINE)
 
 
@@ -110,6 +113,10 @@ def lint(text: str, parser: Optional[ARMLParser] = None, *, spoken: bool = False
     for m in MALFORMED_TOOL_TAG.finditer(text):
         issues.append(Issue("TOOL_TAG_MALFORMED", "error",
                             f"{m.group(0)} is not a tool tag: write <tool name=\"{m.group(1)}\">"))
+
+    if _unescape_attrs(text) != text:
+        issues.append(Issue("TAG_ATTR_ESCAPED", "error",
+                            'tag attributes written as \\"…\\", as in a JSON string: write "…"'))
 
     for b in r.tools():
         if not b.get("name"):

@@ -12,8 +12,9 @@ Two ways a model's tool call can go missing even when the model chose the right 
   JSON (`{"name": …, "arguments": …}`), and ARML wrapped in `<tool_call>`, plus hybrids of these.
   `from_native` rewrites each one as an ARML `<tool>` block.
 - **Near misses of ARML's own tags.** `<tool_name="X">…</tool_name>` (Qwen4, lint code
-  TOOL_TAG_MALFORMED) and a close written as a second opening tag, `<tool name="X">{…}<tool>`
-  (Gemma 4 E4B, Inkling 2 Mini). `from_native` mends these too. Calls it cannot read for sure
+  TOOL_TAG_MALFORMED), a close written as a second opening tag, `<tool name="X">{…}<tool>`
+  (Gemma 4 E4B, Inkling 2 Mini), and attributes escaped as in a JSON string,
+  `<check type=\"file_exists\">` (Amazon Ergo 1.0, lint code TAG_ATTR_ESCAPED). `from_native` mends these too. Calls it cannot read for sure
   (broken JSON, no tool name) are left for the lint to report.
 """
 from __future__ import annotations
@@ -50,6 +51,13 @@ _MALFORMED_CLOSE = re.compile(r"(?<!`)</tool[_\-:.]name\s*>", re.I)
 # The close written as a second opening tag, right after the JSON: <tool name="x">{…}<tool>.
 # Gemma 4 E4B and Inkling 2 Mini wrote this in the benchmark.
 _OPEN_AS_CLOSE = re.compile(r'(<tool\s+name\s*=\s*"[^"]+"\s*>\s*\{[^<>]*\})\s*<tool>', re.I)
+# Attributes written as if inside a JSON string: <check type=\"file_exists\">, <tool name=\"x\">.
+# Amazon Ergo 1.0 wrote these in Fuse Agents, the check type read as empty and the task never
+# validated. Only ARML's own tags (and <check>, the child of <validate>) are mended, and never
+# inside a <tool> body, where \" is legitimate JSON (HTML in a write_file argument).
+ESCAPED_ATTR_TAG = re.compile(
+    r'<(?:think|tool|output|o|halt|code|validate|guardrail|check)\b[^<>]*?\\"[^<>]*>', re.I)
+_TOOL_BODY = re.compile(r"<tool\b[^<>]*>(.*?)</tool\s*>", re.S | re.I)
 
 
 def reply_text(message: Mapping[str, Any], fallback: bool = True, native: bool = False) -> str:
@@ -84,11 +92,24 @@ def from_native(text: str) -> str:
         call = _read_call(m.group(0))
         return _arml(*call) if call else m.group(0)
 
-    out = MALFORMED_TOOL_TAG.sub(lambda m: f'<tool name="{m.group(1)}">', text)
+    out = _unescape_attrs(text)
+    out = MALFORMED_TOOL_TAG.sub(lambda m: f'<tool name="{m.group(1)}">', out)
     out = _MALFORMED_CLOSE.sub("</tool>", out)
     out = _OPEN_AS_CLOSE.sub(r"\1</tool>", out)
     out = _TOOL_CALL.sub(tool_call, out)
     return _BARE_FUNCTION.sub(bare, out)
+
+
+def _unescape_attrs(text: str) -> str:
+    """Opening tags written with \\" for quotes, mended outside <tool> bodies."""
+    if '\\"' not in text:
+        return text
+    bodies = [m.span(1) for m in _TOOL_BODY.finditer(text)]
+    def fix(m: re.Match) -> str:
+        if any(a <= m.start() < b for a, b in bodies):
+            return m.group(0)
+        return m.group(0).replace('\\"', '"')
+    return ESCAPED_ATTR_TAG.sub(fix, text)
 
 
 def _read_call(body: str) -> Optional[Tuple[str, Dict[str, Any]]]:

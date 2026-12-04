@@ -382,3 +382,27 @@ def test_an_empty_block_parses():
     assert [(b.tag, b.name) for b in parse(t).tools()] == [("tool", "clock")]
     assert not {"UNCLOSED", "STRAY_CLOSE"} & {i.code for i in lint(t)}
     assert is_clean("<output></output>")              # the same deliberate silence as <output/>
+
+
+def test_escaped_attributes_are_linted_and_mended():
+    # Amazon Ergo 1.0 in Fuse Agents: the check type read as empty and the task never validated.
+    from arml.reply import from_native
+    t = ('<think>Verify the page.</think>\n<validate task_id="1">\\n  <check type=\\"file_exists\\" '
+         'target=\\"v8-engine/index.html\\">v8-engine/index.html</check>\\n</validate>')
+    assert any(i.code == "TAG_ATTR_ESCAPED" for i in lint(t))
+    mended = from_native(t)
+    assert '<check type="file_exists" target="v8-engine/index.html">' in mended
+    assert not any(i.code == "TAG_ATTR_ESCAPED" for i in lint(mended))
+    assert from_native('<tool name=\\"clock\\">{}</tool>') == '<tool name="clock">{}</tool>'
+
+
+def test_escaped_quotes_inside_tool_json_are_left_alone():
+    from arml.reply import from_native
+    t = '<tool name="write_file">{"path": "a.html", "content": "<code class=\\"x\\">hi</code>"}</tool>'
+    assert from_native(t) == t
+    assert not any(i.code == "TAG_ATTR_ESCAPED" for i in lint(t))
+
+
+def test_a_claimed_restart_with_no_block_is_flagged():
+    # Qwen4-35B-A3B in Fuse Agents claimed "I just restarted it" after code that only probed ports.
+    assert any(i.code == "CLAIMED_NO_ACTION" for i in lint("<output>I just restarted it, it's spawning now.</output>"))
