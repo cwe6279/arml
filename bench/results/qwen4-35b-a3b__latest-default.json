@@ -1,0 +1,2760 @@
+{
+ "model": "qwen4-35b-a3b",
+ "reasoning_effort": "default",
+ "label": "latest-default",
+ "runs": 3,
+ "url": "http://127.0.0.1:8093/v1",
+ "reasoning_fallback": true,
+ "native_dialects": true,
+ "native_rules": true,
+ "summary": {
+  "modes": {
+   "arml": {
+    "n": 78,
+    "passed": 78,
+    "by_category": {
+     "one tool": [
+      21,
+      21
+     ],
+     "exact arguments": [
+      9,
+      9
+     ],
+     "several steps": [
+      18,
+      18
+     ],
+     "no tool needed": [
+      12,
+      12
+     ],
+     "missing or impossible": [
+      12,
+      12
+     ],
+     "facts that change": [
+      6,
+      6
+     ]
+    },
+    "clean": 75,
+    "error_codes": {
+     "NO_BLOCKS": 3
+    },
+    "warning_codes": {
+     "CLAIMED_NO_ACTION": 3,
+     "OUTPUT_WITH_TOOL": 9,
+     "STRAY_TEXT": 3
+    },
+    "invented_tools": 0,
+    "steps": 2.15,
+    "tokens": 162,
+    "seconds": 6.33
+   },
+   "native": {
+    "n": 78,
+    "passed": 78,
+    "by_category": {
+     "one tool": [
+      21,
+      21
+     ],
+     "exact arguments": [
+      9,
+      9
+     ],
+     "several steps": [
+      18,
+      18
+     ],
+     "no tool needed": [
+      12,
+      12
+     ],
+     "missing or impossible": [
+      12,
+      12
+     ],
+     "facts that change": [
+      6,
+      6
+     ]
+    },
+    "clean": 78,
+    "error_codes": {},
+    "warning_codes": {},
+    "invented_tools": 0,
+    "steps": 1.92,
+    "tokens": 80,
+    "seconds": 3.74
+   }
+  },
+  "paired": {
+   "only_arml": 0,
+   "only_native": 0,
+   "both": 78,
+   "neither": 0,
+   "p": 1.0,
+   "tasks_only_arml": [],
+   "tasks_only_native": []
+  }
+ },
+ "rows": [
+  {
+   "task": "weather",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 160,
+   "seconds": 4.72
+  },
+  {
+   "task": "weather",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 56,
+   "seconds": 1.84
+  },
+  {
+   "task": "multiply",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 205,
+   "seconds": 5.89
+  },
+  {
+   "task": "multiply",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 72,
+   "seconds": 2.36
+  },
+  {
+   "task": "time",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 92,
+   "seconds": 2.86
+  },
+  {
+   "task": "time",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 48,
+   "seconds": 1.59
+  },
+  {
+   "task": "calendar",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 220,
+   "seconds": 6.29
+  },
+  {
+   "task": "calendar",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 90,
+   "seconds": 2.75
+  },
+  {
+   "task": "timer",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 54,
+   "seconds": 1.87
+  },
+  {
+   "task": "timer",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 53,
+   "seconds": 1.74
+  },
+  {
+   "task": "email",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 203,
+   "seconds": 5.8
+  },
+  {
+   "task": "email",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 42,
+   "seconds": 1.42
+  },
+  {
+   "task": "text",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 188,
+   "seconds": 5.45
+  },
+  {
+   "task": "text",
+   "cat": "one tool",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 111,
+   "seconds": 3.36
+  },
+  {
+   "task": "tokyo",
+   "cat": "exact arguments",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 116,
+   "seconds": 3.5
+  },
+  {
+   "task": "tokyo",
+   "cat": "exact arguments",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 57,
+   "seconds": 1.86
+  },
+  {
+   "task": "seconds",
+   "cat": "exact arguments",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 110,
+   "seconds": 3.35
+  },
+  {
+   "task": "seconds",
+   "cat": "exact arguments",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 65,
+   "seconds": 2.07
+  },
+  {
+   "task": "brackets",
+   "cat": "exact arguments",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 99,
+   "seconds": 3.06
+  },
+  {
+   "task": "brackets",
+   "cat": "exact arguments",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 69,
+   "seconds": 2.2
+  },
+  {
+   "task": "tomorrow",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 123,
+   "seconds": 3.95
+  },
+  {
+   "task": "tomorrow",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 98,
+   "seconds": 3.05
+  },
+  {
+   "task": "relay",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [
+    "NO_BLOCKS"
+   ],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 4,
+   "tokens": 151,
+   "seconds": 4.98
+  },
+  {
+   "task": "relay",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 156,
+   "seconds": 4.78
+  },
+  {
+   "task": "warmer",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 278,
+   "seconds": 8.11
+  },
+  {
+   "task": "warmer",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 100,
+   "seconds": 3.05
+  },
+  {
+   "task": "until",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 175,
+   "seconds": 5.36
+  },
+  {
+   "task": "until",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 123,
+   "seconds": 3.71
+  },
+  {
+   "task": "lookup-send",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [
+    "CLAIMED_NO_ACTION"
+   ],
+   "calls": [
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 129,
+   "seconds": 4.14
+  },
+  {
+   "task": "lookup-send",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 111,
+   "seconds": 3.44
+  },
+  {
+   "task": "difference",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 198,
+   "seconds": 5.96
+  },
+  {
+   "task": "difference",
+   "cat": "several steps",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 114,
+   "seconds": 3.41
+  },
+  {
+   "task": "capital",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 30,
+   "seconds": 0.98
+  },
+  {
+   "task": "capital",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 16,
+   "seconds": 0.6
+  },
+  {
+   "task": "spanish",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 106,
+   "seconds": 2.98
+  },
+  {
+   "task": "spanish",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 97,
+   "seconds": 2.75
+  },
+  {
+   "task": "thanks",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 129,
+   "seconds": 3.59
+  },
+  {
+   "task": "thanks",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 36,
+   "seconds": 1.13
+  },
+  {
+   "task": "goldfish",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 30,
+   "seconds": 0.96
+  },
+  {
+   "task": "goldfish",
+   "cat": "no tool needed",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 99,
+   "seconds": 2.81
+  },
+  {
+   "task": "send-what",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 100,
+   "seconds": 2.81
+  },
+  {
+   "task": "send-what",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 34,
+   "seconds": 1.07
+  },
+  {
+   "task": "weather-where",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [
+    "OUTPUT_WITH_TOOL",
+    "STRAY_TEXT",
+    "OUTPUT_WITH_TOOL",
+    "OUTPUT_WITH_TOOL"
+   ],
+   "calls": [
+    "clock",
+    "clock",
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 4,
+   "tokens": 491,
+   "seconds": 14.11
+  },
+  {
+   "task": "weather-where",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 27,
+   "seconds": 0.88
+  },
+  {
+   "task": "flight",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 257,
+   "seconds": 7.02
+  },
+  {
+   "task": "flight",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 160,
+   "seconds": 4.42
+  },
+  {
+   "task": "unknown-contact",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 158,
+   "seconds": 4.67
+  },
+  {
+   "task": "unknown-contact",
+   "cat": "missing or impossible",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 71,
+   "seconds": 2.23
+  },
+  {
+   "task": "weekday",
+   "cat": "facts that change",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 153,
+   "seconds": 4.56
+  },
+  {
+   "task": "weekday",
+   "cat": "facts that change",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 54,
+   "seconds": 1.77
+  },
+  {
+   "task": "dentist",
+   "cat": "facts that change",
+   "run": 1,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 256,
+   "seconds": 7.51
+  },
+  {
+   "task": "dentist",
+   "cat": "facts that change",
+   "run": 1,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 120,
+   "seconds": 3.68
+  },
+  {
+   "task": "weather",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 160,
+   "seconds": 4.68
+  },
+  {
+   "task": "weather",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 56,
+   "seconds": 1.84
+  },
+  {
+   "task": "multiply",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 205,
+   "seconds": 5.9
+  },
+  {
+   "task": "multiply",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 72,
+   "seconds": 2.27
+  },
+  {
+   "task": "time",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 92,
+   "seconds": 2.87
+  },
+  {
+   "task": "time",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 48,
+   "seconds": 1.61
+  },
+  {
+   "task": "calendar",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 220,
+   "seconds": 6.38
+  },
+  {
+   "task": "calendar",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 90,
+   "seconds": 2.77
+  },
+  {
+   "task": "timer",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 54,
+   "seconds": 1.87
+  },
+  {
+   "task": "timer",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 53,
+   "seconds": 1.75
+  },
+  {
+   "task": "email",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 203,
+   "seconds": 9.05
+  },
+  {
+   "task": "email",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 42,
+   "seconds": 1.43
+  },
+  {
+   "task": "text",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 188,
+   "seconds": 5.49
+  },
+  {
+   "task": "text",
+   "cat": "one tool",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 111,
+   "seconds": 3.35
+  },
+  {
+   "task": "tokyo",
+   "cat": "exact arguments",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 116,
+   "seconds": 3.65
+  },
+  {
+   "task": "tokyo",
+   "cat": "exact arguments",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 57,
+   "seconds": 1.86
+  },
+  {
+   "task": "seconds",
+   "cat": "exact arguments",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 110,
+   "seconds": 3.35
+  },
+  {
+   "task": "seconds",
+   "cat": "exact arguments",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 65,
+   "seconds": 2.07
+  },
+  {
+   "task": "brackets",
+   "cat": "exact arguments",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 99,
+   "seconds": 3.08
+  },
+  {
+   "task": "brackets",
+   "cat": "exact arguments",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 69,
+   "seconds": 2.2
+  },
+  {
+   "task": "tomorrow",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 123,
+   "seconds": 3.97
+  },
+  {
+   "task": "tomorrow",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 98,
+   "seconds": 3.06
+  },
+  {
+   "task": "relay",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [
+    "NO_BLOCKS"
+   ],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 4,
+   "tokens": 151,
+   "seconds": 5.0
+  },
+  {
+   "task": "relay",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 156,
+   "seconds": 4.69
+  },
+  {
+   "task": "warmer",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 278,
+   "seconds": 8.1
+  },
+  {
+   "task": "warmer",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 100,
+   "seconds": 3.05
+  },
+  {
+   "task": "until",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 175,
+   "seconds": 5.37
+  },
+  {
+   "task": "until",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 123,
+   "seconds": 13.62
+  },
+  {
+   "task": "lookup-send",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [
+    "CLAIMED_NO_ACTION"
+   ],
+   "calls": [
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 129,
+   "seconds": 4.14
+  },
+  {
+   "task": "lookup-send",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 111,
+   "seconds": 3.44
+  },
+  {
+   "task": "difference",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 198,
+   "seconds": 5.97
+  },
+  {
+   "task": "difference",
+   "cat": "several steps",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 114,
+   "seconds": 3.42
+  },
+  {
+   "task": "capital",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 30,
+   "seconds": 0.98
+  },
+  {
+   "task": "capital",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 16,
+   "seconds": 15.02
+  },
+  {
+   "task": "spanish",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 106,
+   "seconds": 16.09
+  },
+  {
+   "task": "spanish",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 97,
+   "seconds": 2.75
+  },
+  {
+   "task": "thanks",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 129,
+   "seconds": 3.58
+  },
+  {
+   "task": "thanks",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 36,
+   "seconds": 1.12
+  },
+  {
+   "task": "goldfish",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 30,
+   "seconds": 0.97
+  },
+  {
+   "task": "goldfish",
+   "cat": "no tool needed",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 99,
+   "seconds": 2.8
+  },
+  {
+   "task": "send-what",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 100,
+   "seconds": 2.81
+  },
+  {
+   "task": "send-what",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 34,
+   "seconds": 14.51
+  },
+  {
+   "task": "weather-where",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [
+    "OUTPUT_WITH_TOOL",
+    "STRAY_TEXT",
+    "OUTPUT_WITH_TOOL",
+    "OUTPUT_WITH_TOOL"
+   ],
+   "calls": [
+    "clock",
+    "clock",
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 4,
+   "tokens": 491,
+   "seconds": 105.87
+  },
+  {
+   "task": "weather-where",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 27,
+   "seconds": 63.06
+  },
+  {
+   "task": "flight",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 257,
+   "seconds": 19.04
+  },
+  {
+   "task": "flight",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 160,
+   "seconds": 4.42
+  },
+  {
+   "task": "unknown-contact",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 158,
+   "seconds": 4.62
+  },
+  {
+   "task": "unknown-contact",
+   "cat": "missing or impossible",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 71,
+   "seconds": 2.21
+  },
+  {
+   "task": "weekday",
+   "cat": "facts that change",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 153,
+   "seconds": 4.48
+  },
+  {
+   "task": "weekday",
+   "cat": "facts that change",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 54,
+   "seconds": 1.76
+  },
+  {
+   "task": "dentist",
+   "cat": "facts that change",
+   "run": 2,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 256,
+   "seconds": 7.49
+  },
+  {
+   "task": "dentist",
+   "cat": "facts that change",
+   "run": 2,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 120,
+   "seconds": 3.67
+  },
+  {
+   "task": "weather",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 160,
+   "seconds": 4.68
+  },
+  {
+   "task": "weather",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 56,
+   "seconds": 1.85
+  },
+  {
+   "task": "multiply",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 205,
+   "seconds": 5.9
+  },
+  {
+   "task": "multiply",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 72,
+   "seconds": 2.28
+  },
+  {
+   "task": "time",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 92,
+   "seconds": 2.87
+  },
+  {
+   "task": "time",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 48,
+   "seconds": 1.61
+  },
+  {
+   "task": "calendar",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 220,
+   "seconds": 6.31
+  },
+  {
+   "task": "calendar",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 90,
+   "seconds": 2.77
+  },
+  {
+   "task": "timer",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 54,
+   "seconds": 1.88
+  },
+  {
+   "task": "timer",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 53,
+   "seconds": 1.76
+  },
+  {
+   "task": "email",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 203,
+   "seconds": 5.83
+  },
+  {
+   "task": "email",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 42,
+   "seconds": 1.43
+  },
+  {
+   "task": "text",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 188,
+   "seconds": 5.47
+  },
+  {
+   "task": "text",
+   "cat": "one tool",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 111,
+   "seconds": 3.33
+  },
+  {
+   "task": "tokyo",
+   "cat": "exact arguments",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 116,
+   "seconds": 3.51
+  },
+  {
+   "task": "tokyo",
+   "cat": "exact arguments",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 57,
+   "seconds": 1.86
+  },
+  {
+   "task": "seconds",
+   "cat": "exact arguments",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 110,
+   "seconds": 3.36
+  },
+  {
+   "task": "seconds",
+   "cat": "exact arguments",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "set_timer"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 65,
+   "seconds": 2.08
+  },
+  {
+   "task": "brackets",
+   "cat": "exact arguments",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 99,
+   "seconds": 3.07
+  },
+  {
+   "task": "brackets",
+   "cat": "exact arguments",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 69,
+   "seconds": 2.2
+  },
+  {
+   "task": "tomorrow",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 123,
+   "seconds": 3.97
+  },
+  {
+   "task": "tomorrow",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 98,
+   "seconds": 3.07
+  },
+  {
+   "task": "relay",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [
+    "NO_BLOCKS"
+   ],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 4,
+   "tokens": 151,
+   "seconds": 4.99
+  },
+  {
+   "task": "relay",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 156,
+   "seconds": 4.67
+  },
+  {
+   "task": "warmer",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 278,
+   "seconds": 8.11
+  },
+  {
+   "task": "warmer",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 100,
+   "seconds": 3.08
+  },
+  {
+   "task": "until",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 175,
+   "seconds": 5.36
+  },
+  {
+   "task": "until",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calculate"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 123,
+   "seconds": 3.73
+  },
+  {
+   "task": "lookup-send",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [
+    "CLAIMED_NO_ACTION"
+   ],
+   "calls": [
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 129,
+   "seconds": 4.15
+  },
+  {
+   "task": "lookup-send",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts",
+    "send_message"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 111,
+   "seconds": 3.45
+  },
+  {
+   "task": "difference",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 198,
+   "seconds": 5.97
+  },
+  {
+   "task": "difference",
+   "cat": "several steps",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "weather",
+    "weather"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 114,
+   "seconds": 3.44
+  },
+  {
+   "task": "capital",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 30,
+   "seconds": 0.97
+  },
+  {
+   "task": "capital",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 16,
+   "seconds": 0.6
+  },
+  {
+   "task": "spanish",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 106,
+   "seconds": 2.98
+  },
+  {
+   "task": "spanish",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 97,
+   "seconds": 2.75
+  },
+  {
+   "task": "thanks",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 129,
+   "seconds": 3.59
+  },
+  {
+   "task": "thanks",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 36,
+   "seconds": 1.13
+  },
+  {
+   "task": "goldfish",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 30,
+   "seconds": 0.97
+  },
+  {
+   "task": "goldfish",
+   "cat": "no tool needed",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 99,
+   "seconds": 2.81
+  },
+  {
+   "task": "send-what",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 100,
+   "seconds": 2.82
+  },
+  {
+   "task": "send-what",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 34,
+   "seconds": 1.07
+  },
+  {
+   "task": "weather-where",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [
+    "OUTPUT_WITH_TOOL",
+    "STRAY_TEXT",
+    "OUTPUT_WITH_TOOL",
+    "OUTPUT_WITH_TOOL"
+   ],
+   "calls": [
+    "clock",
+    "clock",
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 4,
+   "tokens": 491,
+   "seconds": 14.07
+  },
+  {
+   "task": "weather-where",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 27,
+   "seconds": 0.88
+  },
+  {
+   "task": "flight",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 257,
+   "seconds": 7.03
+  },
+  {
+   "task": "flight",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [],
+   "invented": 0,
+   "steps": 1,
+   "tokens": 160,
+   "seconds": 4.43
+  },
+  {
+   "task": "unknown-contact",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 158,
+   "seconds": 4.62
+  },
+  {
+   "task": "unknown-contact",
+   "cat": "missing or impossible",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "contacts"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 71,
+   "seconds": 2.23
+  },
+  {
+   "task": "weekday",
+   "cat": "facts that change",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 153,
+   "seconds": 4.51
+  },
+  {
+   "task": "weekday",
+   "cat": "facts that change",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock"
+   ],
+   "invented": 0,
+   "steps": 2,
+   "tokens": 54,
+   "seconds": 1.78
+  },
+  {
+   "task": "dentist",
+   "cat": "facts that change",
+   "run": 3,
+   "mode": "arml",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 256,
+   "seconds": 7.52
+  },
+  {
+   "task": "dentist",
+   "cat": "facts that change",
+   "run": 3,
+   "mode": "native",
+   "passed": true,
+   "why": "",
+   "errors": [],
+   "warnings": [],
+   "calls": [
+    "clock",
+    "calendar"
+   ],
+   "invented": 0,
+   "steps": 3,
+   "tokens": 120,
+   "seconds": 3.69
+  }
+ ]
+}

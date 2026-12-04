@@ -99,43 +99,51 @@ and not twice, and the final answer says the right thing.
 
 ## Results so far (arms 1 and 2)
 
-Measured on 2026-11-27 with four models on one mainline llama.cpp build (b12611 or later),
-`-ngl 999 -fa on -c 32768 --parallel 1 --jinja`, temperature 0, 3 runs.
+Measured on 2026-12-03 and 04 with five models on one llama.cpp build (commit 59b7165),
+`-ngl 999 -fa on -c 32768 --parallel 1 --jinja` (Qwen4: `-c 65536`), temperature 0, 3 runs.
 Thinking was either the server's default or off (`reasoning_effort: none`).
-The ARML runs used `--reasoning-fallback`. The last column subtracts the tasks that passed only
-because the reply was read from the reasoning field (`FROM_REASONING`). Summaries are in
-`results/*__llamacpp-fb-*.md`.
+The ARML runs used `--reasoning-fallback` and `--native-dialects`, and include the parser fixes
+in ARML commit 3d4e67c (a tool call with no arguments, `<tool name="clock"></tool>`, now parses;
+near misses such as `<tool name="x">{…}<tool>` are mended). The strict column subtracts the tasks
+that passed only because a reply was rescued: read from the reasoning field (`FROM_REASONING`) or
+rewritten from a native dialect (`FROM_NATIVE`, which never fired). Summaries are in
+`results/*__latest-*.md`; the earlier build's are in `results/*__llamacpp-fb-*.md`.
 
-| Model | Thinking | Native | ARML (with fallback) | ARML (without fallback) |
-|---|---|---|---|---|
-| Inkling 2 Mini UD-Q4_K_XL | default | **78** | 72 | 72 |
-| Inkling 2 Mini UD-Q4_K_XL | none* | **78** | 75 | 75 |
-| Inkling 2 Mini UD-Q8_K_XL | default | **78** | 75 | 72 |
-| Inkling 2 Mini UD-Q8_K_XL | none* | 78 | 78 | 75 |
-| Gemma 4 E4B Q8_0 | default | 78 | 78 | 78 |
-| Gemma 4 E4B Q8_0 | off | 45 | **75** | 75 |
-| Qwen3-8B Q8_0 | default | 70 | **78** | 78 |
-| Qwen3-8B Q8_0 | off | **60** | 54 | 54 |
-| Qwen4-35B-A3B Q8_0† | default | 78 | 78 | 78 |
-| Qwen4-35B-A3B Q8_0† | off | 72 | **75** | 75 |
+| Model | Thinking | Native | ARML | ARML strict | Earlier build: native / ARML / strict |
+|---|---|---|---|---|---|
+| Inkling 2 Mini UD-Q4_K_XL | default | **78** | 75 | 75 | 78 / 72 / 72 |
+| Inkling 2 Mini UD-Q4_K_XL | none* | **78** | 72 | 69 | 78 / 75 / 75 |
+| Inkling 2 Mini UD-Q8_K_XL | default | **78** | 72 | 72 | 78 / 75 / 72 |
+| Inkling 2 Mini UD-Q8_K_XL | none* | 78 | 78 | 75 | 78 / 78 / 75 |
+| Gemma 4 E4B Q8_0 | default | 75 | 78 | 75 | 78 / 78 / 78 |
+| Gemma 4 E4B Q8_0 | off | 45 | **75** | **75** | 45 / 75 / 75 |
+| Qwen3-8B Q8_0 | default | 72 | 72 | 72 | 70 / 78 / 78 |
+| Qwen3-8B Q8_0 | off | 60 | 60 | 60 | 60 / 54 / 54 |
+| Qwen4-35B-A3B Q8_0 | default | 78 | 78 | 78 | 78 / 78 / 78 (same build) |
+| Qwen4-35B-A3B Q8_0 | off | 72 | 75 | 75 | 72 / 75 / 75 (same build) |
 
 Each cell counts task runs done right, out of 78. \*`reasoning_effort: none` reduces Inkling's
-thinking but does not turn it off. On Gemma and Qwen it turns thinking off completely.
-†Measured on 2026-12-03 on a newer llama.cpp build (commit 59b7165, which has `qwen4` support)
-with `-c 65536`. The older build cannot load the model.
+thinking but does not turn it off. On Gemma and Qwen it turns thinking off completely. The earlier
+build is mainline b12611 or later (2026-11-27), without the parser fixes; Qwen4 cannot load on it,
+so its runs there are a repeat on the new build, and they came out identical.
 
-Two parser fixes came after these runs (ARML commit 3d4e67c). A tool call with no arguments,
-`<tool name="clock"></tool>`, did not parse, which cost Qwen3-8B with thinking off some of its
-failures. Near misses such as `<tool name="x">{…}<tool>` were not read either. The four older
-models are being run again on the newer build with these fixes.
+**Read the differences in steps of 3.** At temperature 0 the three runs of a task almost always
+agree, so a model passes or fails a whole task, and 78 is closer to 26 independent checks than
+to 78. Moving to the new build flipped one or two tasks per model in either direction (Qwen3-8B
+lost "until" and "weather-where" in ARML; Inkling Q4 with thinking off gained "tomorrow" and
+lost "lookup-send" and "unknown-contact"). Differences of 3 to 6 are within that swing; only Gemma's thinking-off gap
+(30) and Qwen4's thinking-off clock misses hold up across builds.
 
-- **Gemma 4 E4B, thinking off:** native returns 36 empty replies, which come from its chat
-  template. They follow a tool message. Writing ARML as text avoids them.
-- **Qwen3-8B, thinking on:** native's 8 misses are final answers that leave out the fact and a
-  contact lookup that was never made (p = 0.008).
-- **Qwen3-8B, thinking off:** both formats get worse, and these are not format failures. The
-  model answers without calling the tool, gets the units wrong, or repeats the same call until
-  it hits `MAX_STEPS`. There were no `<tool_call>` leaks.
+- **Gemma 4 E4B, thinking off:** native returns 33 empty replies (36 on the earlier build),
+  which come from its chat template. They follow a tool message. Writing ARML as text avoids them.
+- **Qwen3-8B, thinking on:** a tie at 72. ARML missed "until" (it called `clock`, then copied
+  the `<halt>` example from the format rules) and "weather-where" (it guessed city after city
+  until `MAX_STEPS`). Native missed "capital" and "spanish": final answers that leave out the fact.
+  27 ARML replies were plain text with no blocks; the runtime accepts those as answers.
+- **Qwen3-8B, thinking off:** the parser fix is worth one task. "time" used to fail on
+  `<tool name="clock"></tool>`; it now passes, and ARML ties native at 60. The other misses are
+  not format failures: the model answers without calling the tool, gets the units wrong, or
+  repeats the same call until it hits `MAX_STEPS`. There were no `<tool_call>` leaks.
 - **Qwen4-35B-A3B:** the first model to get every task right in both formats with thinking on.
   With thinking off, native mode never called `clock` for the time or the day of the week. It
   answered with a made-up date ("Thursday, June 12, 2025") in all 3 runs of both tasks. ARML
@@ -143,5 +151,8 @@ models are being run again on the newer build with these fixes.
   guessed a city before asking.
 - **Inkling 2 Mini:** a tool-trained model that can still lose to ARML. It fails in two ways:
   - It writes ARML inside its thinking channel. The fallback recovers these.
-  - It thinks, then ends its turn without writing any ARML (on calendar and flight). Its native
-    template goes from thinking straight into a tool-call channel, and ARML has no such step.
+  - It thinks, then ends its turn without writing any ARML (`EMPTY`). On the new build this hit
+    calendar (Q4, thinking on), flight and text (Q8, thinking on), and lookup-send and
+    unknown-contact (Q4, thinking off). Which tasks it hits moves between builds; that it
+    happens does not. Its native template goes from thinking straight into a tool-call channel,
+    and ARML has no such step. This is the failure the fine-tune (arm 3) is meant to remove.
