@@ -234,7 +234,7 @@ class ARMLParser:
             # (e.g. "the `<code execute=\"true\">` block needs...") from
             # parsing as real blocks — without it, the following prose gets
             # dispatched as executable code.
-            pattern = rf'(?<!`)<({tags})(\s[^>]*)?>(.+?)</\1\s*>|(?<!`)<({tags})(\s[^>]*)?/>'
+            pattern = rf'(?<!`)<({tags})(\s[^>]*)?>(.*?)</\1\s*>|(?<!`)<({tags})(\s[^>]*)?/>'
             self._pattern_cache = re.compile(pattern, re.DOTALL | re.IGNORECASE)
             self._open_re = re.compile(rf'(?<!`)<({tags})(\s[^>]*?)?(/?)>', re.IGNORECASE)
             self._close_re = re.compile(rf'(?<!`)</({tags})\s*>', re.IGNORECASE)

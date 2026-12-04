@@ -11,6 +11,10 @@ Two ways a model's tool call can go missing even when the model chose the right 
   `<tool_call>` in three shapes: its XML (`<function=NAME><parameter=KEY>value</parameter>`), its
   JSON (`{"name": …, "arguments": …}`), and ARML wrapped in `<tool_call>`, plus hybrids of these.
   `from_native` rewrites each one as an ARML `<tool>` block.
+- **Near misses of ARML's own tags.** `<tool_name="X">…</tool_name>` (Qwen4, lint code
+  TOOL_TAG_MALFORMED) and a close written as a second opening tag, `<tool name="X">{…}<tool>`
+  (Gemma 4 E4B, Inkling 2 Mini). `from_native` mends these too. Calls it cannot read for sure
+  (broken JSON, no tool name) are left for the lint to report.
 """
 from __future__ import annotations
 
@@ -27,8 +31,25 @@ REASONING_KEYS = ("reasoning_content", "reasoning")
 # <function=NAME> … </function>.
 _TOOL_CALL = re.compile(r"<tool_call>(.*?)(?:</tool_call>|(?=<tool_call>)|\Z)", re.S | re.I)
 _BARE_FUNCTION = re.compile(r"<function=([^>\s]+)>(.*?)(?:</function>|(?=<function=)|\Z)", re.S | re.I)
-_NAME = re.compile(r"<function=([^>\s]+)>|<tool[=\s]+(?:name\s*=\s*)?[\"']?([^\"'>\s]+)[\"']?\s*>", re.I)
+# The `<` before `tool` is optional: Flash Next wrote `<tool_call>\ntool name="X">{…}` too.
+_NAME = re.compile(r"<function=([^>\s]+)>|<?tool[=\s]+(?:name\s*=\s*)?[\"']?([^\"'>\s]+)[\"']?\s*>", re.I)
+# The tool's own name used as the tag, inside <tool_call>: <readThermometer>{…}</readThermometer>.
+_TAG_NAME = re.compile(r"^\s*<([A-Za-z_][\w\-]*)>\s*(?=\{)")
+_NOT_A_TOOL_NAME = {"tool", "tools", "function", "parameter", "invoke", "think", "output", "tool_call"}
+# A generic word where the name belongs; the real name is in the arguments:
+# <function=tool><parameter=name>X</parameter><parameter=arguments>{…}, <tool=call>{"name": X, …}.
+_WRAPPER_NAMES = {"tool", "call", "function", "tool_call", "invoke"}
+# A name a tool could have. Anything else (`<tool=*>`) is not guessed at.
+_IDENT = re.compile(r"^[A-Za-z_][\w.\-]*$")
 _PARAM = re.compile(r"<parameter=([^>\s]+)>(.*?)(?=</parameter>|<parameter=|</function>|</tool>|\Z)", re.S | re.I)
+# A near miss of the opening tag: <tool_name="X">, <tool-name=X>, <tool:name="X">. Qwen4-35B-A3B
+# wrote <tool_name="comfy_image">{…}</tool> in Fuse Agents, and the call never ran.
+# It closed the block with </tool_name>, so both ends need mending.
+MALFORMED_TOOL_TAG = re.compile(r"(?<!`)<tool[_\-:.]name\s*=\s*[\"']?([A-Za-z0-9_.\-]+)[\"']?\s*>", re.I)
+_MALFORMED_CLOSE = re.compile(r"(?<!`)</tool[_\-:.]name\s*>", re.I)
+# The close written as a second opening tag, right after the JSON: <tool name="x">{…}<tool>.
+# Gemma 4 E4B and Inkling 2 Mini wrote this in the benchmark.
+_OPEN_AS_CLOSE = re.compile(r'(<tool\s+name\s*=\s*"[^"]+"\s*>\s*\{[^<>]*\})\s*<tool>', re.I)
 
 
 def reply_text(message: Mapping[str, Any], fallback: bool = True, native: bool = False) -> str:
@@ -63,7 +84,10 @@ def from_native(text: str) -> str:
         call = _read_call(m.group(0))
         return _arml(*call) if call else m.group(0)
 
-    out = _TOOL_CALL.sub(tool_call, text)
+    out = MALFORMED_TOOL_TAG.sub(lambda m: f'<tool name="{m.group(1)}">', text)
+    out = _MALFORMED_CLOSE.sub("</tool>", out)
+    out = _OPEN_AS_CLOSE.sub(r"\1</tool>", out)
+    out = _TOOL_CALL.sub(tool_call, out)
     return _BARE_FUNCTION.sub(bare, out)
 
 
@@ -71,21 +95,32 @@ def _read_call(body: str) -> Optional[Tuple[str, Dict[str, Any]]]:
     """(name, arguments) from the inside of one native call, or None."""
     m = _NAME.search(body)
     name = (m.group(1) or m.group(2)) if m else None
+    if not name:
+        t = _TAG_NAME.match(body)
+        name = t.group(1) if t and t.group(1).lower() not in _NOT_A_TOOL_NAME else None
     params = {k.strip(): _value(v) for k, v in _PARAM.findall(body)}
     if not params:
         obj = _first_json_object(body)
         if isinstance(obj, dict) and isinstance(obj.get("name"), str) and not name:
             name = obj["name"]
-            args = obj.get("arguments", obj.get("parameters", {}))
-            if isinstance(args, str):                  # some servers send arguments as a string
-                try:
-                    args = json.loads(args)
-                except ValueError:
-                    args = {}
-            params = args if isinstance(args, dict) else {}
+            params = _args(obj.get("arguments", obj.get("parameters", {})))
         elif isinstance(obj, dict):
             params = obj
-    return (name, params) if name else None
+    key = next((k for k in ("name", "tool") if isinstance(params.get(k), str)), None)
+    named_args = key and ("arguments" in params or "parameters" in params)
+    if key and ((name and name.lower() in _WRAPPER_NAMES) or (not name and named_args)):
+        rest = {k: v for k, v in params.items() if k != key}
+        name, params = params[key], _args(params.get("arguments", params.get("parameters", rest)))
+    return (name, params) if name and _IDENT.match(name) else None
+
+
+def _args(args: Any) -> Dict[str, Any]:
+    if isinstance(args, str):                          # some servers send arguments as a string
+        try:
+            args = json.loads(args)
+        except ValueError:
+            return {}
+    return args if isinstance(args, dict) else {}
 
 
 def _value(raw: str) -> Any:

@@ -23,6 +23,8 @@ Codes:
     error  UNCLOSED          a block was opened and never closed
     error  STRAY_CLOSE       a closing tag with no opening tag
     error  TOOL_NO_NAME      <tool> without name="..."
+    error  TOOL_TAG_MALFORMED a near miss of the opening tag, such as <tool_name="X">: no
+                             parser reads it, so the call does not run (reply.from_native mends it)
     error  TOOL_BAD_JSON     tool content is not JSON, even after the usual repairs
     error  NO_ACTION         no tool, output, code, validate or halt: nothing to do
     error  NO_BLOCKS         plain text only (the runtime accepts it as an answer, a model
@@ -54,6 +56,7 @@ from dataclasses import dataclass
 from typing import List, Optional
 
 from .parser import ARMLParser, _default_parser
+from .reply import MALFORMED_TOOL_TAG
 from .types import BlockType, ToolBlock
 
 # Codes that only describe a response. Every other code is an error or a warning.
@@ -104,6 +107,9 @@ def lint(text: str, parser: Optional[ARMLParser] = None, *, spoken: bool = False
         issues.append(Issue("UNCLOSED", "error", f"<{tag}> opened and never closed"))
     for tag in r.stray_closes:
         issues.append(Issue("STRAY_CLOSE", "error", f"</{tag}> with no <{tag}>"))
+    for m in MALFORMED_TOOL_TAG.finditer(text):
+        issues.append(Issue("TOOL_TAG_MALFORMED", "error",
+                            f"{m.group(0)} is not a tool tag: write <tool name=\"{m.group(1)}\">"))
 
     for b in r.tools():
         if not b.get("name"):

@@ -320,6 +320,52 @@ def test_from_native_rewrites_qwen_tool_calls_as_arml():
     assert from_native("<tool_call>\nnothing here\n</tool_call>") == "<tool_call>\nnothing here\n</tool_call>"
 
 
+def test_a_near_miss_tool_tag_is_linted_and_mended():
+    """Qwen4-35B-A3B in Fuse Agents, 2026-12-03: the image call never ran. It closed the block
+    with </tool_name> too, so mending only the opening tag is not enough."""
+    from arml.reply import from_native
+    real = ('Got it — M.L. Let me make the card.\n\n'
+            '<tool_name="comfy_image">{"prompt": "Elegant luxury birthday card", "width": 1024}</tool_name>')
+    codes = [i.code for i in lint(real)]
+    assert "TOOL_TAG_MALFORMED" in codes and not parse(real).tools()
+    mended = from_native(real)
+    assert [(t.name, t.params()) for t in parse(mended).tools()] == \
+        [("comfy_image", {"prompt": "Elegant luxury birthday card", "width": 1024})]
+    assert "UNCLOSED" not in [i.code for i in lint(mended)]
+    for near in ("<tool-name=comfy_image>{}</tool-name>", "<tool:name='comfy_image'>{}</tool>",
+                 '<TOOL_NAME = "comfy_image">{}</tool_name>'):
+        assert from_native(near) == '<tool name="comfy_image">{}</tool>'
+    quoted = 'Write `<tool_name="x">` as <tool name="x">.'
+    assert from_native(quoted) == quoted and "TOOL_TAG_MALFORMED" not in [i.code for i in lint(quoted)]
+
+
+def test_other_near_misses_from_the_logs_are_mended():
+    """Each input is a real reply: the benchmark (Gemma 4 E4B, Inkling 2 Mini) or distill runs
+    (Flash Next). Calls that cannot be read for sure are left alone, so the lint reports them."""
+    from arml.reply import from_native
+    calls = lambda t: [(b.name, b.params()) for b in parse(from_native(t)).tools()]
+    # the close written as a second opening tag
+    t = '<tool name="weather">{"city": "Your city"}<tool>\n<output>Which city?</output>'
+    assert calls(t) == [("weather", {"city": "Your city"})] and "UNCLOSED" not in [i.code for i in lint(from_native(t))]
+    # a generic word where the tool's name belongs
+    assert calls("<tool_call>\n<function=tool>\n<parameter=name>\ncurrent_wait\n</parameter>\n"
+                 '<parameter=arguments>\n{"desk": "help desk"}\n</parameter>\n</function>\n</tool_call>') == \
+        [("current_wait", {"desk": "help desk"})]
+    assert calls('<tool_call>\n<tool=call>\n{"name": "get_price", "arguments": {"item": "desk chair"}}\n</tool>') == \
+        [("get_price", {"item": "desk chair"})]
+    # inside <tool_call>: the < missing, or the tool's name as the tag
+    assert calls('<tool_call>\ntool name="flight_status">{"flight_number": "BA 98"}</tool>') == \
+        [("flight_status", {"flight_number": "BA 98"})]
+    assert calls('<tool_call>\n<readThermometer>\n{"room": "garage"}\n</readThermometer>\n</tool_call>') == \
+        [("readThermometer", {"room": "garage"})]
+    assert calls("<tool_call>\n<tool>\n<parameter=name>\naqi\n</parameter>\n<parameter=arguments>\n"
+                 '{"area": "Hillcrest"}\n</parameter>\n</function>\n</tool_call>') == [("aqi", {"area": "Hillcrest"})]
+    # not guessed: no name, a wildcard name, broken JSON. Each still fails the lint.
+    for t in ('<tool_call>\n<tool>\n{"plant": "monstera"}\n</tool>', '<tool_call>\n<tool=*>\n</tool>',
+              '<tool name="clock">{"}</tool>'):
+        assert any(i.level == "error" for i in lint(from_native(t))), t
+
+
 def test_reply_text_can_read_native_calls_too():
     from arml import reply_text
     msg = {"content": "<tool_call>\n<function=clock>\n</function>\n</tool_call>"}
@@ -327,3 +373,12 @@ def test_reply_text_can_read_native_calls_too():
     assert reply_text(msg, native=True) == '<tool name="clock">{}</tool>'
     lost = {"content": "", "reasoning_content": 'Plan.<tool_call>{"name": "clock", "arguments": {}}</tool_call>'}
     assert reply_text(lost, native=True) == '<tool name="clock">{}</tool>'
+
+
+def test_an_empty_block_parses():
+    """Qwen3-8B wrote <tool name="clock"></tool> in the benchmark, a call with no arguments.
+    The parser needed one character between the tags, so it read as unclosed and stray."""
+    t = '<tool name="clock"></tool>\n<output>Checking.</output>'
+    assert [(b.tag, b.name) for b in parse(t).tools()] == [("tool", "clock")]
+    assert not {"UNCLOSED", "STRAY_CLOSE"} & {i.code for i in lint(t)}
+    assert is_clean("<output></output>")              # the same deliberate silence as <output/>
