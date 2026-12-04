@@ -116,9 +116,18 @@ because the reply was read from the reasoning field (`FROM_REASONING`). Summarie
 | Gemma 4 E4B Q8_0 | off | 45 | **75** | 75 |
 | Qwen3-8B Q8_0 | default | 70 | **78** | 78 |
 | Qwen3-8B Q8_0 | off | **60** | 54 | 54 |
+| Qwen4-35B-A3B Q8_0† | default | 78 | 78 | 78 |
+| Qwen4-35B-A3B Q8_0† | off | 72 | **75** | 75 |
 
 Each cell counts task runs done right, out of 78. \*`reasoning_effort: none` reduces Inkling's
 thinking but does not turn it off. On Gemma and Qwen it turns thinking off completely.
+†Measured on 2026-12-03 on a newer llama.cpp build (commit 59b7165, which has `qwen4` support)
+with `-c 65536`. The older build cannot load the model.
+
+Two parser fixes came after these runs (ARML commit 3d4e67c). A tool call with no arguments,
+`<tool name="clock"></tool>`, did not parse, which cost Qwen3-8B with thinking off some of its
+failures. Near misses such as `<tool name="x">{…}<tool>` were not read either. The four older
+models are being run again on the newer build with these fixes.
 
 - **Gemma 4 E4B, thinking off:** native returns 36 empty replies, which come from its chat
   template. They follow a tool message. Writing ARML as text avoids them.
@@ -127,6 +136,11 @@ thinking but does not turn it off. On Gemma and Qwen it turns thinking off compl
 - **Qwen3-8B, thinking off:** both formats get worse, and these are not format failures. The
   model answers without calling the tool, gets the units wrong, or repeats the same call until
   it hits `MAX_STEPS`. There were no `<tool_call>` leaks.
+- **Qwen4-35B-A3B:** the first model to get every task right in both formats with thinking on.
+  With thinking off, native mode never called `clock` for the time or the day of the week. It
+  answered with a made-up date ("Thursday, June 12, 2025") in all 3 runs of both tasks. ARML
+  called the tool every time, and its only misses were on "What's the weather like?": it
+  guessed a city before asking.
 - **Inkling 2 Mini:** a tool-trained model that can still lose to ARML. It fails in two ways:
   - It writes ARML inside its thinking channel. The fallback recovers these.
   - It thinks, then ends its turn without writing any ARML (on calendar and flight). Its native
